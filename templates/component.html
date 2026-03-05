@@ -1,14 +1,6 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>{{ title }}</title>
-  <style>
-    body { font-family: sans-serif; margin: 40px auto; max-width: 800px; line-height: 1.6; color: #333; }
-    a { color: #0052cc; text-decoration: none; }
-  </style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
   <a href="/jira/index.html">&larr; Master Index</a> | <a href="/jira/browse/{{ project_key | e }}/index.html">Project Hub</a>
   <h1>{{ title }}</h1>
   <ul>
@@ -18,5 +10,4 @@
     <li><em>No issues in this component.</em></li>
     {% endfor %}
   </ul>
-</body>
-</html>
+{% endblock %}
