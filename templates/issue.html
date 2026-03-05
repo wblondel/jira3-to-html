@@ -14,6 +14,18 @@
     a { color: #0052cc; text-decoration: none; }
     table { width: 100%; border-collapse: collapse; }
     td { padding: 4px 0; border-bottom: 1px solid #eee; }
+    /* Wiki markup styles */
+    blockquote { border-left: 4px solid #ccc; margin: 10px 0; padding: 8px 16px; background: #f9f9f9; color: #555; }
+    .panel { border: 1px solid #ccc; border-radius: 4px; margin: 10px 0; }
+    .panel-title { background: #f4f5f7; padding: 6px 12px; font-weight: bold; border-bottom: 1px solid #ccc; border-radius: 4px 4px 0 0; }
+    .panel > *:not(.panel-title) { padding: 8px 12px; }
+    pre { background: #f4f5f7; border: 1px solid #ddd; border-radius: 4px; padding: 12px; overflow-x: auto; font-size: 0.9em; white-space: pre-wrap; }
+    pre code { background: none; border: none; padding: 0; font-size: inherit; }
+    code { background: #f4f5f7; border: 1px solid #ddd; border-radius: 3px; padding: 1px 4px; font-size: 0.9em; }
+    .jira-table { border-collapse: collapse; margin: 10px 0; }
+    .jira-table th, .jira-table td { border: 1px solid #ccc; padding: 6px 10px; }
+    .jira-table th { background: #f4f5f7; font-weight: bold; }
+    .mention { color: #0052cc; font-style: italic; }
   </style>
 </head>
 <body>
@@ -33,6 +45,10 @@
       <h3>History</h3><div class="box">{{ history_html }}</div>
     </div>
     <div class="side-col">
+      {% if parent_html %}
+      <strong>Parent:</strong> {{ parent_html }}<br>
+      <hr>
+      {% endif %}
       <strong>Type:</strong> {{ type }}<br>
       <strong>Status:</strong> {{ status }}<br>
       <strong>Priority:</strong> {{ priority }}<br>
