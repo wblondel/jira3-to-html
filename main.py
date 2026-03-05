@@ -829,7 +829,7 @@ def generate_html(
         for v_id in p_versions:
             v_name = html.escape(str(lookups["versions"][v_id]["name"] or "Unknown"))
             # Link directly to the generated file so it works anywhere
-            rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={p_id}&styleName=Html&version={v_id}.htm"
+            rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={p_id}&amp;styleName=Html&amp;version={v_id}.htm"
             v_list += f"<li><a href='/jira/browse/{p_key}/fixforversion/{v_id}/index.html'>Version {v_name}</a> <a class='rn-link' href='{rn_href}'>View Release Notes</a></li>"
 
         with open(os.path.join(p_dir, "index.html"), "w", encoding="utf-8") as f:
@@ -892,7 +892,7 @@ def generate_html(
         os.makedirs(version_dir, exist_ok=True)
 
         v_issues = version_to_issues.get(v_id, [])
-        rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={project_id}&styleName=Html&version={v_id}.htm"
+        rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={project_id}&amp;styleName=Html&amp;version={v_id}.htm"
 
         with open(os.path.join(version_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
