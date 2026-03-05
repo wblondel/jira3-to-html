@@ -815,7 +815,7 @@ def generate_html(
         i_list = "".join(
             [
                 f"<li><a href='/jira/browse/{i['key']}'>[{i['key']}] {html.escape(str(i['summary'] or ''))}</a> ({html.escape(str(i['status'] or 'Unknown'))})</li>"
-                for i in project_issue_lists.get(p_key, [])
+                for i in sorted(project_issue_lists.get(p_key, []), key=lambda i: int(i["key"].split("-")[1]))
             ]
         )
 
