@@ -12,6 +12,15 @@
 <body>
   <a href="/jira/index.html">&larr; Master Index</a>
   <h1>Release Notes - {{ project_key }} - Version {{ version_name }}</h1>
-  {{ content_html }}
+  {% for type, type_issues in issues | groupby('type') | sort %}
+  <h2>{{ type | e }}</h2>
+  <ul>
+    {% for i in type_issues %}
+    <li><a href="/jira/browse/{{ i.key }}">[{{ i.key }}]</a> - {{ i.summary | e }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p><em>No issues were found for this release.</em></p>
+  {% endfor %}
 </body>
 </html>

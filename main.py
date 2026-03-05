@@ -632,21 +632,12 @@ def generate_html(
         os.makedirs(comp_dir, exist_ok=True)
 
         c_issues = component_to_issues.get(c_id, [])
-        list_html = (
-            "".join(
-                [
-                    f"<li><a href='/jira/browse/{i['key']}'>[{i['key']}] {html.escape(str(i['summary'] or ''))}</a> ({html.escape(str(i['status'] or 'Unknown'))})</li>"
-                    for i in c_issues
-                ]
-            )
-            or "<li><em>No issues in this component.</em></li>"
-        )
 
         with open(os.path.join(comp_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
                 env.get_template("component.html").render(
                     title=f"Project: {project_key} | Component: {html.escape(str(c_data['name'] or 'Unknown'))}",
-                    list_html=list_html,
+                    issues=c_issues,
                 )
             )
 
@@ -663,16 +654,6 @@ def generate_html(
         os.makedirs(version_dir, exist_ok=True)
 
         v_issues = version_to_issues.get(v_id, [])
-        list_html = (
-            "".join(
-                [
-                    f"<li><a href='/jira/browse/{i['key']}'>[{i['key']}] {html.escape(str(i['summary'] or ''))}</a> ({html.escape(str(i['status'] or 'Unknown'))})</li>"
-                    for i in v_issues
-                ]
-            )
-            or "<li><em>No issues.</em></li>"
-        )
-
         rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={project_id}&styleName=Html&version={v_id}.htm"
 
         with open(os.path.join(version_dir, "index.html"), "w", encoding="utf-8") as f:
@@ -680,24 +661,11 @@ def generate_html(
                 env.get_template("fix_version.html").render(
                     title=f"Project: {project_key} | Fix Version: {html.escape(str(v_data['name'] or 'Unknown'))}",
                     rn_href=rn_href,
-                    list_html=list_html,
+                    issues=v_issues,
                 )
             )
 
         # 5B. The Classic Release Notes Page (grouped by Issue Type)
-        issues_by_type = defaultdict(list)
-        for i in v_issues:
-            issues_by_type[i["type"]].append(i)
-
-        rn_content = ""
-        for i_type, type_issues in sorted(issues_by_type.items()):
-            rn_content += f"<h2>{html.escape(str(i_type or 'Unknown'))}</h2><ul>"
-            for i in type_issues:
-                rn_content += f"<li><a href='/jira/browse/{i['key']}'>[{i['key']}]</a> - {html.escape(str(i['summary'] or ''))}</li>"
-            rn_content += "</ul>"
-        if not rn_content:
-            rn_content = "<p><em>No issues were found for this release.</em></p>"
-
         rn_filename = (
             f"ReleaseNote.jspa@projectId={project_id}&styleName=Html&version={v_id}.htm"
         )
@@ -706,7 +674,7 @@ def generate_html(
                 env.get_template("release_notes.html").render(
                     project_key=project_key,
                     version_name=html.escape(str(v_data["name"] or "Unknown")),
-                    content_html=rn_content,
+                    issues=v_issues,
                 )
             )
 

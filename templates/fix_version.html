@@ -13,6 +13,12 @@
   <a href="/jira/index.html">&larr; Master Index</a>
   <h1>{{ title }}</h1>
   <a class="rn-btn" href="{{ rn_href }}">&#128196; View Classic Release Notes</a>
-  <ul>{{ list_html }}</ul>
+  <ul>
+    {% for i in issues %}
+    <li><a href="/jira/browse/{{ i.key }}">[{{ i.key }}] {{ i.summary | e }}</a> ({{ i.status | e }})</li>
+    {% else %}
+    <li><em>No issues.</em></li>
+    {% endfor %}
+  </ul>
 </body>
 </html>
