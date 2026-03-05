@@ -56,16 +56,22 @@ def parse_jira_xml(xml_path):
     }
 
     # Pass 1: Streaming XML to extract Lookups to save memory
+    # Temporary dicts to resolve OSUser fullName via OSPropertyEntry + OSPropertyString
+    _osuser_name_by_id = {}          # osuser_id -> username
+    _fullname_entry_by_userid = {}   # osuser_id -> OSPropertyEntry id
+    _fullname_by_entry_id = {}       # OSPropertyEntry id -> full name string
+
     context = ET.iterparse(xml_path, events=("start", "end"))
     _, root = next(context)
     for event, elem in context:
         if event == "end":
-            if elem.tag == "User":
-                lookups["users"][elem.get("name", "")] = (
-                    elem.get("fullName")
-                    or elem.get("fullname")
-                    or elem.get("name", "Unknown")
-                )
+            if elem.tag == "OSUser":
+                _osuser_name_by_id[elem.get("id")] = elem.get("name", "")
+            elif elem.tag == "OSPropertyEntry":
+                if elem.get("entityName") == "OSUser" and elem.get("propertyKey") == "fullName":
+                    _fullname_entry_by_userid[elem.get("entityId")] = elem.get("id")
+            elif elem.tag == "OSPropertyString":
+                _fullname_by_entry_id[elem.get("id")] = elem.get("value", "")
             elif elem.tag == "IssueSecurityLevel":
                 lookups["security_levels"][elem.get("id")] = elem.get("name")
             elif elem.tag == "Project":
@@ -109,6 +115,12 @@ def parse_jira_xml(xml_path):
 
             elem.clear()
             root.clear()
+
+    # Resolve OSUser full names after Pass 1
+    for osuser_id, username in _osuser_name_by_id.items():
+        entry_id = _fullname_entry_by_userid.get(osuser_id)
+        fullname = _fullname_by_entry_id.get(entry_id) if entry_id else None
+        lookups["users"][username] = fullname or username
 
     def get_user(username):
         return lookups["users"].get(username, username)
@@ -246,9 +258,11 @@ def parse_jira_xml(xml_path):
                     elem.get("customfield"), "Unknown Field"
                 )
 
+                textvalue_tag = elem.find("textvalue")
                 val = (
                     elem.get("stringvalue")
                     or elem.get("textvalue")
+                    or (textvalue_tag.text if textvalue_tag is not None else "")
                     or elem.get("numbervalue")
                     or elem.get("datevalue")
                     or ""
@@ -281,13 +295,15 @@ def parse_jira_xml(xml_path):
             elif elem.tag == "ChangeItem":
                 group_id = elem.get("group")
                 if group_id in history_groups:
+                    old_tag = elem.find("oldstring")
+                    new_tag = elem.find("newstring")
                     history_items[history_groups[group_id]["issue"]].append(
                         {
                             "author": history_groups[group_id]["author"],
                             "created": history_groups[group_id]["created"],
                             "field": elem.get("field", "Unknown"),
-                            "old": elem.get("oldstring") or "empty",
-                            "new": elem.get("newstring") or "empty",
+                            "old": elem.get("oldstring") or (old_tag.text if old_tag is not None else "") or "empty",
+                            "new": elem.get("newstring") or (new_tag.text if new_tag is not None else "") or "empty",
                         }
                     )
 
