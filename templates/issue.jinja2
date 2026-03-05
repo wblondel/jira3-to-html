@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.jinja2" %}
 {% block title %}{{ key }} - {{ summary }}{% endblock %}
 {% block extra_style %}
     body { max-width: 1200px; }
@@ -22,6 +22,10 @@
     .jira-table th, .jira-table td { border: 1px solid #ccc; padding: 6px 10px; }
     .jira-table th { background: #f4f5f7; font-weight: bold; }
     .mention { color: #0052cc; font-style: italic; }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .side-col { margin-top: 0; }
+    }
 {% endblock %}
 {% block content %}
   <div class="header">
