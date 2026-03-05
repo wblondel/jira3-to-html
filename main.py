@@ -644,9 +644,8 @@ def generate_html(
 
         with open(os.path.join(comp_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("list.html").render(
+                env.get_template("component.html").render(
                     title=f"Project: {project_key} | Component: {html.escape(str(c_data['name'] or 'Unknown'))}",
-                    extra_html="",
                     list_html=list_html,
                 )
             )
@@ -674,15 +673,13 @@ def generate_html(
             or "<li><em>No issues.</em></li>"
         )
 
-        # Add the button linking to the Release Notes
         rn_href = f"/jira/secure/ReleaseNote.jspa@projectId={project_id}&styleName=Html&version={v_id}.htm"
-        rn_button = f"<a class='rn-btn' href='{rn_href}'>&#128196; View Classic Release Notes</a>"
 
         with open(os.path.join(version_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("list.html").render(
+                env.get_template("fix_version.html").render(
                     title=f"Project: {project_key} | Fix Version: {html.escape(str(v_data['name'] or 'Unknown'))}",
-                    extra_html=rn_button,
+                    rn_href=rn_href,
                     list_html=list_html,
                 )
             )
