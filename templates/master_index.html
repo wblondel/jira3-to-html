@@ -12,7 +12,7 @@
   <h1>Jira Master Archive Index</h1>
   <ul>
     {% for p in projects %}
-    <li><a href="/jira/browse/{{ p.key }}/index.html"><strong>{{ p.name or 'Unknown Project' }} ({{ p.key }})</strong></a></li>
+    <li><a href="/jira/browse/{{ p.key | e }}/index.html"><strong>{{ (p.name or 'Unknown Project') | e }} ({{ p.key | e }})</strong></a></li>
     {% endfor %}
   </ul>
 </body>
