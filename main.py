@@ -760,7 +760,7 @@ def generate_html(
             p_summary = html.escape(str(p_issue.get("summary", "") or ""))
             parent_html = f"<a href='/jira/browse/{p_key}'>[{p_key}] {p_summary}</a>"
 
-        page_html = env.get_template("issue.html").render(
+        page_html = env.get_template("issue.jinja2").render(
             key=key,
             project_key=project_key,
             summary=html.escape(str(issue["summary"] or "")),
@@ -834,7 +834,7 @@ def generate_html(
 
         with open(os.path.join(p_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("project_hub.html").render(
+                env.get_template("project_hub.jinja2").render(
                     name=html.escape(str(p_data["name"] or "Unknown Project")),
                     key=p_key,
                     lead=html.escape(
@@ -873,7 +873,7 @@ def generate_html(
 
         with open(os.path.join(comp_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("component.html").render(
+                env.get_template("component.jinja2").render(
                     title=f"Project: {project_key} | Component: {html.escape(str(c_data['name'] or 'Unknown'))}",
                     project_key=project_key,
                     issues=c_issues,
@@ -897,7 +897,7 @@ def generate_html(
 
         with open(os.path.join(version_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("fix_version.html").render(
+                env.get_template("fix_version.jinja2").render(
                     title=f"Project: {project_key} | Fix Version: {html.escape(str(v_data['name'] or 'Unknown'))}",
                     project_key=project_key,
                     rn_href=rn_href,
@@ -911,7 +911,7 @@ def generate_html(
         )
         with open(os.path.join(SECURE_DIR, rn_filename), "w", encoding="utf-8") as f:
             f.write(
-                env.get_template("release_notes.html").render(
+                env.get_template("release_notes.jinja2").render(
                     project_key=project_key,
                     version_name=html.escape(str(v_data["name"] or "Unknown")),
                     issues=v_issues,
@@ -928,7 +928,7 @@ def _write_master_index(projects):
         (p for p in projects if p.get("key")),
         key=lambda p: (p.get("name") or "").lower(),
     )
-    content = env.get_template("master_index.html").render(projects=sorted_projects)
+    content = env.get_template("master_index.jinja2").render(projects=sorted_projects)
     with open(os.path.join(OUTPUT_DIR, "jira", "index.html"), "w", encoding="utf-8") as f:
         f.write(content)
 
