@@ -875,6 +875,7 @@ def generate_html(
             f.write(
                 env.get_template("component.html").render(
                     title=f"Project: {project_key} | Component: {html.escape(str(c_data['name'] or 'Unknown'))}",
+                    project_key=project_key,
                     issues=c_issues,
                 )
             )
@@ -898,6 +899,7 @@ def generate_html(
             f.write(
                 env.get_template("fix_version.html").render(
                     title=f"Project: {project_key} | Fix Version: {html.escape(str(v_data['name'] or 'Unknown'))}",
+                    project_key=project_key,
                     rn_href=rn_href,
                     issues=v_issues,
                 )

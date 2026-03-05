@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <a href="/jira/index.html">&larr; Master Index</a>
+  <a href="/jira/index.html">&larr; Master Index</a> | <a href="/jira/browse/{{ project_key | e }}/index.html">Project Hub</a>
   <h1>Release Notes - {{ project_key }} - Version {{ version_name }}</h1>
   {% for type, type_issues in issues | groupby('type') %}
   <h2>{{ type | e }}</h2>
