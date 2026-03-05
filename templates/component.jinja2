@@ -1,0 +1,13 @@
+{% extends "base.jinja2" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <a href="/jira/index.html">&larr; Master Index</a> | <a href="/jira/browse/{{ project_key | e }}/index.html">Project Hub</a>
+  <h1>{{ title }}</h1>
+  <ul>
+    {% for i in issues %}
+    <li><a href="/jira/browse/{{ i.key }}">[{{ i.key }}] {{ i.summary | e }}</a> ({{ i.status | e }})</li>
+    {% else %}
+    <li><em>No issues in this component.</em></li>
+    {% endfor %}
+  </ul>
+{% endblock %}
