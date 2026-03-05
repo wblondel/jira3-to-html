@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Master Index</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px auto; max-width: 800px; line-height: 1.6; color: #333; }
+    a { color: #0052cc; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Jira Master Archive Index</h1>
+  <ul>
+    {% for p in projects %}
+    <li><a href="/jira/browse/{{ p.key }}/index.html"><strong>{{ p.name or 'Unknown Project' }} ({{ p.key }})</strong></a></li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

@@ -3,7 +3,9 @@ import os
 import re
 import html
 import shutil
+import sys
 from collections import defaultdict
+from jinja2 import Environment, FileSystemLoader
 
 # --- Configuration ---
 XML_FILE = "export-202603051532.xml"
@@ -13,6 +15,11 @@ ATTACHMENTS_RAW_DIR = "attachments/"
 BROWSE_DIR = os.path.join(OUTPUT_DIR, "jira", "browse")
 SECURE_DIR = os.path.join(OUTPUT_DIR, "jira", "secure")
 ATTACH_DIR = os.path.join(SECURE_DIR, "attachments")
+
+
+# --- Jinja2 Environment ---
+_TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+env = Environment(loader=FileSystemLoader(_TEMPLATES_DIR), autoescape=False)
 
 
 def setup_directories():
@@ -375,32 +382,6 @@ def generate_html(
     else:
         project_key_pattern = None
 
-    issue_template = """<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{key} - {summary}</title><style>body {{ font-family: sans-serif; margin: 40px auto; max-width: 1200px; line-height: 1.6; color: #333; }} .header {{ border-bottom: 2px solid #dfe1e6; padding-bottom: 10px; margin-bottom: 20px; }} .grid {{ display: grid; grid-template-columns: 3fr 1fr; gap: 20px; }} .side-col {{ background: #f4f5f7; padding: 15px; border-radius: 5px; font-size: 0.9em; }} .box {{ border: 1px solid #dfe1e6; padding: 15px; margin-top: 15px; border-radius: 5px; }} .attachment {{ background: #e3fcef; padding: 5px; border-radius: 3px; border: 1px solid #006644; }} .subtask-list {{ background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 5px; margin-bottom: 15px; }} a {{ color: #0052cc; text-decoration: none; }} table {{ width: 100%; border-collapse: collapse; }} td {{ padding: 4px 0; border-bottom: 1px solid #eee; }}</style></head><body>
-        <div class="header"><a href="/jira/index.html">&larr; Master Index</a> | <a href="/jira/browse/{project_key}/index.html">Project Hub</a><h1>[{key}] {summary}</h1></div>
-        <div class="grid"><div class="main-col">
-            {environment_html}
-            <h3>Description</h3><div>{description}</div>
-            {subtasks_html}
-            {issue_links_html}
-            <h3>Attachments</h3><div>{attachments_html}</div>
-            <h3>Comments</h3><div>{comments_html}</div>
-            <h3>Worklogs</h3><div>{worklogs_html}</div>
-            <h3>History</h3><div class="box">{history_html}</div>
-        </div>
-        <div class="side-col">
-            <strong>Type:</strong> {type} <br><strong>Status:</strong> {status} <br><strong>Priority:</strong> {priority} <br><strong>Resolution:</strong> {resolution} <br><strong>Security Level:</strong> {security} <br><hr>
-            <strong>Fix Version(s):</strong> {versions_html} <br><strong>Component(s):</strong> {components_html} <br><hr>
-            <strong>Reporter:</strong> {reporter} <br><strong>Assignee:</strong> {assignee} <br><strong>Voters:</strong> {voters} <br><strong>Watchers:</strong> {watchers} <br><hr>
-            <strong>Created:</strong> {created} <br><strong>Updated:</strong> {updated} <br><strong>Due Date:</strong> {duedate} <br><hr>
-            <h3>Time Tracking</h3>
-            <strong>Original Estimate:</strong> {timeoriginalestimate} <br><strong>Remaining Estimate:</strong> {timeestimate} <br><strong>Time Spent:</strong> {timespent} <br><hr>
-            <h3>Custom Fields</h3><table>{custom_fields_html}</table>
-        </div></div></body></html>"""
-
-    list_template = """<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title}</title><style>body {{ font-family: sans-serif; margin: 40px auto; max-width: 800px; line-height: 1.6; color: #333; }} a {{ color: #0052cc; text-decoration: none; }} .rn-btn {{ display: inline-block; margin-bottom: 20px; background: #f4f5f7; padding: 8px 12px; border-radius: 4px; border: 1px solid #ccc; font-weight: bold; }}</style></head><body><a href="/jira/index.html">&larr; Master Index</a><h1>{title}</h1>{extra_html}<ul>{list_html}</ul></body></html>"""
-
-    release_notes_template = """<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Release Notes - {project_key} {version_name}</title><style>body {{ font-family: sans-serif; margin: 40px auto; max-width: 800px; line-height: 1.6; color: #333; }} a {{ color: #0052cc; text-decoration: none; }} h2 {{ border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 30px; }}</style></head><body><a href="/jira/index.html">&larr; Master Index</a><h1>Release Notes - {project_key} - Version {version_name}</h1>{content_html}</body></html>"""
-
     # --- 1. Generate Issues ---
     project_issue_lists = defaultdict(list)
     for issue_id, issue in issues.items():
@@ -545,7 +526,7 @@ def generate_html(
             or "<em>No history.</em>"
         )
 
-        page_html = issue_template.format(
+        page_html = env.get_template("issue.html").render(
             key=key,
             project_key=project_key,
             summary=html.escape(str(issue["summary"] or "")),
@@ -584,11 +565,6 @@ def generate_html(
 
     # --- 2. Generate Project Hub Pages ---
     print("Generating Project Hubs...")
-    project_hub_template = """<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Project Hub: {name}</title><style>body {{ font-family: sans-serif; margin: 40px auto; max-width: 900px; line-height: 1.6; color: #333; }} .meta {{ background: #f4f5f7; padding: 15px; border-radius: 5px; }} a {{ color: #0052cc; text-decoration: none; }} .rn-link {{ font-size: 0.85em; background: #e3fcef; color: #006644; padding: 2px 8px; border-radius: 12px; margin-left: 10px; border: 1px solid #006644; }}</style></head><body>
-        <a href="/jira/index.html">&larr; Master Index</a><h1>Project: {name} ({key})</h1>
-        <div class="meta"><strong>Project Lead:</strong> {lead}<br><strong>Description:</strong> {description}</div>
-        <h2>Versions & Release Notes</h2><ul>{versions_list_html}</ul>
-        <h2>All Issues</h2><ul>{issue_list_html}</ul></body></html>"""
 
     for p_id, p_data in lookups["projects"].items():
         p_key = p_data.get("key")
@@ -620,7 +596,7 @@ def generate_html(
 
         with open(os.path.join(p_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                project_hub_template.format(
+                env.get_template("project_hub.html").render(
                     name=html.escape(str(p_data["name"] or "Unknown Project")),
                     key=p_key,
                     lead=html.escape(
@@ -668,7 +644,7 @@ def generate_html(
 
         with open(os.path.join(comp_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                list_template.format(
+                env.get_template("list.html").render(
                     title=f"Project: {project_key} | Component: {html.escape(str(c_data['name'] or 'Unknown'))}",
                     extra_html="",
                     list_html=list_html,
@@ -704,7 +680,7 @@ def generate_html(
 
         with open(os.path.join(version_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(
-                list_template.format(
+                env.get_template("list.html").render(
                     title=f"Project: {project_key} | Fix Version: {html.escape(str(v_data['name'] or 'Unknown'))}",
                     extra_html=rn_button,
                     list_html=list_html,
@@ -730,7 +706,7 @@ def generate_html(
         )
         with open(os.path.join(SECURE_DIR, rn_filename), "w", encoding="utf-8") as f:
             f.write(
-                release_notes_template.format(
+                env.get_template("release_notes.html").render(
                     project_key=project_key,
                     version_name=html.escape(str(v_data["name"] or "Unknown")),
                     content_html=rn_content,
@@ -738,22 +714,38 @@ def generate_html(
             )
 
     print("Generating Master Index...")
-    with open(
-        os.path.join(OUTPUT_DIR, "jira", "index.html"), "w", encoding="utf-8"
-    ) as f:
-        f.write(
-            "<!DOCTYPE html><html><head><title>Master Index</title></head><body><h1>Jira Master Archive Index</h1><ul>"
-        )
-        for p_data in lookups["projects"].values():
-            if "key" in p_data and p_data["key"]:
-                f.write(
-                    f"<li><a href='/jira/browse/{p_data['key']}/index.html'><strong>{html.escape(str(p_data['name'] or 'Unknown Project'))} ({p_data['key']})</strong></a></li>"
-                )
-        f.write("</ul></body></html>")
+    _write_master_index(lookups["projects"].values())
+
+
+def _write_master_index(projects):
+    os.makedirs(os.path.join(OUTPUT_DIR, "jira"), exist_ok=True)
+    sorted_projects = sorted(
+        (p for p in projects if p.get("key")),
+        key=lambda p: (p.get("name") or "").lower(),
+    )
+    content = env.get_template("master_index.html").render(projects=sorted_projects)
+    with open(os.path.join(OUTPUT_DIR, "jira", "index.html"), "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def generate_master_index(xml_path):
+    projects = {}
+    for _, elem in ET.iterparse(xml_path, events=("end",)):
+        if elem.tag == "Project":
+            projects[elem.get("id")] = {
+                "key": elem.get("key") or elem.get("pkey"),
+                "name": elem.get("name"),
+            }
+            elem.clear()
+    _write_master_index(projects.values())
+    print("Master index regenerated.")
 
 
 if __name__ == "__main__":
-    setup_directories()
-    data = parse_jira_xml(XML_FILE)
-    generate_html(*data)
-    print(f"Done! 100% Data Extraction complete. Archive is ready in '{OUTPUT_DIR}'.")
+    if "--index-only" in sys.argv:
+        generate_master_index(XML_FILE)
+    else:
+        setup_directories()
+        data = parse_jira_xml(XML_FILE)
+        generate_html(*data)
+        print(f"Done! 100% Data Extraction complete. Archive is ready in '{OUTPUT_DIR}'.")

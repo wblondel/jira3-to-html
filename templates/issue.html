@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ key }} - {{ summary }}</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px auto; max-width: 1200px; line-height: 1.6; color: #333; }
+    .header { border-bottom: 2px solid #dfe1e6; padding-bottom: 10px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 3fr 1fr; gap: 20px; }
+    .side-col { background: #f4f5f7; padding: 15px; border-radius: 5px; font-size: 0.9em; }
+    .box { border: 1px solid #dfe1e6; padding: 15px; margin-top: 15px; border-radius: 5px; }
+    .attachment { background: #e3fcef; padding: 5px; border-radius: 3px; border: 1px solid #006644; }
+    .subtask-list { background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+    a { color: #0052cc; text-decoration: none; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 4px 0; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="/jira/index.html">&larr; Master Index</a> | <a href="/jira/browse/{{ project_key }}/index.html">Project Hub</a>
+    <h1>[{{ key }}] {{ summary }}</h1>
+  </div>
+  <div class="grid">
+    <div class="main-col">
+      {{ environment_html }}
+      <h3>Description</h3><div>{{ description }}</div>
+      {{ subtasks_html }}
+      {{ issue_links_html }}
+      <h3>Attachments</h3><div>{{ attachments_html }}</div>
+      <h3>Comments</h3><div>{{ comments_html }}</div>
+      <h3>Worklogs</h3><div>{{ worklogs_html }}</div>
+      <h3>History</h3><div class="box">{{ history_html }}</div>
+    </div>
+    <div class="side-col">
+      <strong>Type:</strong> {{ type }}<br>
+      <strong>Status:</strong> {{ status }}<br>
+      <strong>Priority:</strong> {{ priority }}<br>
+      <strong>Resolution:</strong> {{ resolution }}<br>
+      <strong>Security Level:</strong> {{ security }}<br>
+      <hr>
+      <strong>Fix Version(s):</strong> {{ versions_html }}<br>
+      <strong>Component(s):</strong> {{ components_html }}<br>
+      <hr>
+      <strong>Reporter:</strong> {{ reporter }}<br>
+      <strong>Assignee:</strong> {{ assignee }}<br>
+      <strong>Voters:</strong> {{ voters }}<br>
+      <strong>Watchers:</strong> {{ watchers }}<br>
+      <hr>
+      <strong>Created:</strong> {{ created }}<br>
+      <strong>Updated:</strong> {{ updated }}<br>
+      <strong>Due Date:</strong> {{ duedate }}<br>
+      <hr>
+      <h3>Time Tracking</h3>
+      <strong>Original Estimate:</strong> {{ timeoriginalestimate }}<br>
+      <strong>Remaining Estimate:</strong> {{ timeestimate }}<br>
+      <strong>Time Spent:</strong> {{ timespent }}<br>
+      <hr>
+      <h3>Custom Fields</h3>
+      <table>{{ custom_fields_html }}</table>
+    </div>
+  </div>
+</body>
+</html>
