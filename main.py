@@ -508,9 +508,11 @@ def format_jira_markup(text, project_key_pattern):
             return f'<span class="mention">@{inner[1:]}</span>'
         else:
             url = inner.strip()
-            if re.match(r'javascript:', url, re.I):
-                return html.escape(url)
-            return f'<a href="{url}">{url}</a>'
+            # Only auto-link bare [text] if it looks like a URL
+            if re.match(r'https?://|ftp://', url, re.I):
+                return f'<a href="{url}">{url}</a>'
+            # Not a Jira link — leave original brackets intact
+            return m.group(0)
 
     text = re.sub(r'\[([^\]\n]+)\]', repl_link, text)
 
@@ -581,13 +583,17 @@ def generate_html(
     issue_components,
     voters,
     watchers,
+    issue_filter=None,
 ):
-    print("Generating Complete HTML Archive...")
+    if issue_filter:
+        print(f"Regenerating HTML for issue {issue_filter}...")
+    else:
+        print("Generating Complete HTML Archive...")
     project_keys = [p["key"] for p in lookups["projects"].values() if p.get("key")]
 
     if project_keys:
         project_key_pattern = re.compile(
-            rf"\b({'|'.join(re.escape(k) for k in project_keys)}-\d+)\b"
+            rf"\b((?:{'|'.join(re.escape(k) for k in project_keys)})-\d+)\b"
         )
     else:
         project_key_pattern = None
@@ -604,6 +610,8 @@ def generate_html(
     for issue_id, issue in issues.items():
         key = issue.get("key")
         if not key:
+            continue
+        if issue_filter and key != issue_filter:
             continue
 
         project_key = key.split("-")[0]
@@ -790,6 +798,9 @@ def generate_html(
         with open(os.path.join(issue_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(page_html)
 
+    if issue_filter:
+        return
+
     # --- 2. Generate Project Hub Pages ---
     print("Generating Project Hubs...")
 
@@ -936,6 +947,15 @@ def generate_master_index(xml_path):
 if __name__ == "__main__":
     if "--index-only" in sys.argv:
         generate_master_index(XML_FILE)
+    elif "--issue" in sys.argv:
+        idx = sys.argv.index("--issue")
+        if idx + 1 >= len(sys.argv):
+            print("Usage: python main.py --issue KEY  (e.g. --issue HMM-18357)")
+            sys.exit(1)
+        setup_directories()
+        data = parse_jira_xml(XML_FILE)
+        generate_html(*data, issue_filter=sys.argv[idx + 1])
+        print("Done! Issue page regenerated.")
     else:
         setup_directories()
         data = parse_jira_xml(XML_FILE)
