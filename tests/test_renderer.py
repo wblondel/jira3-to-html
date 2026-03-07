@@ -52,6 +52,21 @@ class TestWriteMasterIndex:
         content = (patched_renderer / "jira" / "index.html").read_text()
         assert "/jira/browse/TEST/index.html" in content
 
+    def test_none_project_name_shows_unknown(self, patched_renderer):
+        """None name must not render as the string 'None'."""
+        _write_master_index([{"key": "TEST", "name": None}])
+        content = (patched_renderer / "jira" / "index.html").read_text()
+        assert ">None<" not in content
+        assert "Unknown Project" in content
+
+    def test_project_name_html_escaped(self, patched_renderer):
+        """Project names with HTML special chars must be escaped."""
+        _write_master_index([{"key": "TEST", "name": "<Corp> & Sons"}])
+        content = (patched_renderer / "jira" / "index.html").read_text()
+        assert "<Corp>" not in content
+        assert "&lt;Corp&gt;" in content
+        assert "&amp;" in content
+
 
 class TestGenerateMasterIndexFromXml:
     def test_generates_index_from_xml(self, patched_renderer, write_xml):
@@ -93,6 +108,46 @@ class TestGenerateIssuePages:
         assert "Open" in content
         assert "Major" in content
         assert "John Doe" in content
+
+    def test_voter_name_html_escaped(self, patched_renderer, minimal_lookups):
+        """Voter display names with HTML special chars must be escaped."""
+        issues = {
+            "100": {"id": "100", "key": "TEST-1", "project_id": "10", "type": "Bug",
+                    "status": "Open", "priority": "Major", "resolution": "Unresolved",
+                    "security": "None", "summary": "s", "description": "",
+                    "environment": "", "duedate": "", "reporter": "John Doe",
+                    "assignee": "John Doe", "created": "", "updated": "",
+                    "timeoriginalestimate": "0m", "timeestimate": "0m", "timespent": "0m"},
+        }
+        voters = defaultdict(list, {"100": ["<Evil>"]})
+        data = (minimal_lookups, issues, defaultdict(list), defaultdict(list),
+                defaultdict(list), defaultdict(list), defaultdict(list),
+                defaultdict(list), defaultdict(list), defaultdict(list),
+                defaultdict(list), voters, defaultdict(list))
+        generate_html(*data)
+        content = (patched_renderer / "browse" / "TEST-1" / "index.html").read_text()
+        assert "<Evil>" not in content
+        assert "&lt;Evil&gt;" in content
+
+    def test_watcher_name_html_escaped(self, patched_renderer, minimal_lookups):
+        """Watcher display names with HTML special chars must be escaped."""
+        issues = {
+            "100": {"id": "100", "key": "TEST-1", "project_id": "10", "type": "Bug",
+                    "status": "Open", "priority": "Major", "resolution": "Unresolved",
+                    "security": "None", "summary": "s", "description": "",
+                    "environment": "", "duedate": "", "reporter": "John Doe",
+                    "assignee": "John Doe", "created": "", "updated": "",
+                    "timeoriginalestimate": "0m", "timeestimate": "0m", "timespent": "0m"},
+        }
+        watchers = defaultdict(list, {"100": ["<Evil>"]})
+        data = (minimal_lookups, issues, defaultdict(list), defaultdict(list),
+                defaultdict(list), defaultdict(list), defaultdict(list),
+                defaultdict(list), defaultdict(list), defaultdict(list),
+                defaultdict(list), defaultdict(list), watchers)
+        generate_html(*data)
+        content = (patched_renderer / "browse" / "TEST-1" / "index.html").read_text()
+        assert "<Evil>" not in content
+        assert "&lt;Evil&gt;" in content
 
     def test_issue_filter_generates_only_that_issue(self, patched_renderer, minimal_lookups):
         issues = {
@@ -156,6 +211,13 @@ class TestGenerateProjectHub:
         content = (patched_renderer / "browse" / "TEST" / "index.html").read_text()
         assert "1.0" in content
 
+    def test_release_note_href_uses_amp_entity(self, patched_renderer, minimal_parsed_data):
+        """Release note links must use &amp; not raw & to produce valid HTML."""
+        generate_html(*minimal_parsed_data)
+        content = (patched_renderer / "browse" / "TEST" / "index.html").read_text()
+        assert "styleName=Html&version=" not in content
+        assert "styleName=Html&amp;version=" in content
+
 
 # ---------------------------------------------------------------------------
 # Component and fix-version pages
@@ -177,6 +239,11 @@ class TestGenerateComponentPages:
         content = (patched_renderer / "browse" / "TEST" / "component" / "1" / "index.html").read_text()
         assert "/jira/browse/TEST/index.html" in content
 
+    def test_component_page_links_back_to_master_index(self, patched_renderer, minimal_parsed_data):
+        generate_html(*minimal_parsed_data)
+        content = (patched_renderer / "browse" / "TEST" / "component" / "1" / "index.html").read_text()
+        assert "/jira/index.html" in content
+
 
 class TestGenerateFixVersionPages:
     def test_fix_version_page_created(self, patched_renderer, minimal_parsed_data):
@@ -194,6 +261,11 @@ class TestGenerateFixVersionPages:
         content = (patched_renderer / "browse" / "TEST" / "fixforversion" / "1" / "index.html").read_text()
         assert "/jira/browse/TEST/index.html" in content
 
+    def test_fix_version_page_links_back_to_master_index(self, patched_renderer, minimal_parsed_data):
+        generate_html(*minimal_parsed_data)
+        content = (patched_renderer / "browse" / "TEST" / "fixforversion" / "1" / "index.html").read_text()
+        assert "/jira/index.html" in content
+
     def test_release_notes_file_created(self, patched_renderer, minimal_parsed_data):
         generate_html(*minimal_parsed_data)
         rn_files = list((patched_renderer / "secure").glob("ReleaseNote*.htm"))
@@ -203,3 +275,13 @@ class TestGenerateFixVersionPages:
         generate_html(*minimal_parsed_data)
         rn_file = next((patched_renderer / "secure").glob("ReleaseNote*.htm"))
         assert "1.0" in rn_file.read_text()
+
+    def test_release_notes_links_back_to_project_hub(self, patched_renderer, minimal_parsed_data):
+        generate_html(*minimal_parsed_data)
+        rn_file = next((patched_renderer / "secure").glob("ReleaseNote*.htm"))
+        assert "/jira/browse/TEST/index.html" in rn_file.read_text()
+
+    def test_release_notes_links_back_to_master_index(self, patched_renderer, minimal_parsed_data):
+        generate_html(*minimal_parsed_data)
+        rn_file = next((patched_renderer / "secure").glob("ReleaseNote*.htm"))
+        assert "/jira/index.html" in rn_file.read_text()
