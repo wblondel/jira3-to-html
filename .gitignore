@@ -2,3 +2,5 @@ attachments/
 output/
 *.xml
 .venv
+__pycache__/
+*.pyc
