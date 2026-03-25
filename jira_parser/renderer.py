@@ -371,13 +371,32 @@ def _write_master_index(projects):
 
 
 def generate_master_index(xml_path):
-    projects = {}
-    for _, elem in ET.iterparse(xml_path, events=("end",)):
-        if elem.tag == "Project":
-            projects[elem.get("id")] = {
-                "key": elem.get("key") or elem.get("pkey"),
-                "name": elem.get("name"),
-            }
+    projects = []
+
+    # Track parent map to enable proper element removal
+    parent_map = {}
+    context = ET.iterparse(xml_path, events=("start", "end"))
+
+    for event, elem in context:
+        if event == "start":
+            # Track parent-child relationships
+            for child in elem:
+                parent_map[child] = elem
+        elif event == "end":
+            if elem.tag == "Project":
+                proj_key = elem.get("key") or elem.get("pkey")
+                if proj_key:
+                    projects.append({
+                        "key": proj_key,
+                        "name": elem.get("name"),
+                    })
+
+            # Clear element and remove from parent to free memory
             elem.clear()
-    _write_master_index(projects.values())
+            if elem in parent_map:
+                parent = parent_map[elem]
+                parent.remove(elem)
+                del parent_map[elem]
+
+    _write_master_index(projects)
     print("Master index regenerated.")
