@@ -1,0 +1,20 @@
+[project]
+name = "jira3-parser"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "William BLONDEL",email = "william.blondel@horizontrading.io"}
+]
+requires-python = "^3.14"
+dependencies = [
+    "jinja2 (>=3.1.6,<4.0.0)",
+]
+
+[dependency-groups]
+test = [
+    "pytest (>=9.0.2,<10.0.0)",
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

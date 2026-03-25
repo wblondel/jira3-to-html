@@ -1,8 +1,8 @@
 import os
 
-XML_FILE = "export-202603051532.xml"
-OUTPUT_DIR = "output/"
-ATTACHMENTS_RAW_DIR = "attachments/"
+XML_FILE = "./input/xml/export-202603051532.xml"
+OUTPUT_DIR = "./output/"
+ATTACHMENTS_RAW_DIR = "./input/attachments/"
 
 BROWSE_DIR = os.path.join(OUTPUT_DIR, "jira", "browse")
 SECURE_DIR = os.path.join(OUTPUT_DIR, "jira", "secure")
