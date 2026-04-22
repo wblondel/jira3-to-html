@@ -1,6 +1,6 @@
 import os
 
-XML_FILE = "./input/xml/export-202603051532.xml"
+XML_FILE = "./input/xml/export.xml"
 OUTPUT_DIR = "./output/"
 ATTACHMENTS_RAW_DIR = "./input/attachments/"
 
