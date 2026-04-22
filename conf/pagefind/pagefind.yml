@@ -1,0 +1,7 @@
+site: "/srv/jira-archive"
+
+# Explicitly target ONLY the directories you want.
+# 1. jira/browse/**/*.html -> Recursively searches all projects and issues.
+# 2. jira/secure/*.html -> Searches ONLY the root of /secure (ignores /secure/attachment).
+# 3. jira/*.html -> Included so the master index.html page is also indexed.
+glob: "{jira/browse/**/*.{html,htm},jira/secure/*.{html,htm},jira/*.{html,htm}}"
